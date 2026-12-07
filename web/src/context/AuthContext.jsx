@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import api, { errMsg } from '@/lib/api'
 
 const AuthContext = createContext(null)
+const LOGGED_OUT_KEY = 'ledger:logged-out'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -10,6 +11,14 @@ export function AuthProvider({ children }) {
   const isAuthed = !!user
 
   useEffect(() => {
+    // No boot: uma sessao valida no servidor repoe o usuario, EXCETO se o
+    // utilizador acabou de sair (ex.: reload imediato antes do Set-Cookie de
+    // limpeza ser aplicado). O marcador vive em sessionStorage.
+    if (sessionStorage.getItem(LOGGED_OUT_KEY) === '1') {
+      setUser(null)
+      setBootstrapped(true)
+      return
+    }
     api.get('/auth/me')
       .then((r) => setUser(r.data))
       .catch(() => setUser(null))
@@ -17,7 +26,10 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    const h = () => setUser(null)
+    const h = () => {
+      sessionStorage.setItem(LOGGED_OUT_KEY, '1')
+      setUser(null)
+    }
     window.addEventListener('ledger:unauthorized', h)
     return () => window.removeEventListener('ledger:unauthorized', h)
   }, [])
@@ -25,6 +37,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async ({ email, password }) => {
     setLoading(true)
     try {
+      sessionStorage.removeItem(LOGGED_OUT_KEY)
       const form = new URLSearchParams()
       form.append('username', email)
       form.append('password', password)
@@ -54,10 +67,25 @@ export function AuthProvider({ children }) {
   }, [login])
 
   const logout = useCallback(async () => {
+    // Limpa o estado local SEMPRE, mesmo se o servidor falhar: nunca deixar a UI
+    // "logada" por causa de uma request que morreu.
+    let ok = true
     try {
       await api.post('/auth/logout')
-    } catch {}
+    } catch (error) {
+      ok = false
+      // 401/403 aqui significa que a sessao ja nao existia (ou o CSRF expirou).
+      // Nesses casos o cookie ja pode ter sido limpo; ainda tentamos limpar abaixo.
+      if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+        // Falha de rede/servidor: os cookies podem continuar validos no browser.
+        // Nao bloqueia a saida, mas fica registado para diagnostico.
+        console.warn('logout: falha ao revogar a sessao no servidor', error)
+      }
+    }
     setUser(null)
+    // Impede que um reload imediato reautentique com cookies residuais.
+    sessionStorage.setItem(LOGGED_OUT_KEY, '1')
+    return { ok }
   }, [])
 
   if (!bootstrapped) return null

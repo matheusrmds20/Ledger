@@ -79,11 +79,16 @@ function UserBlock({ onNavigate }) {
         </div>
       </div>
       <button
-        onClick={() => {
-          logout()
-          navigate('/') // volta à landing pública após sair
+        onClick={async () => {
+          // await: a revogacao no servidor + limpeza de estado tem de terminar
+          // ANTES de navegar. Sem isso a rota / ve isAuthed=true e redireciona
+          // de volta para /dashboard, e a request pode ser abortada no unmount.
+          await logout()
+          onNavigate?.()
+          navigate('/', { replace: true })
         }}
         title="Sair"
+        aria-label="Sair"
         className="text-muted-foreground transition-colors hover:text-expense"
       >
         <LogOut className="size-[18px]" />
