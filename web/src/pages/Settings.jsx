@@ -155,12 +155,21 @@ export default function Settings() {
               { key: 'weekly', title: 'Resumo semanal', desc: 'Um e-mail com o balanço da semana' },
               { key: 'limit', title: 'Alerta de limite', desc: 'Aviso ao usar 80% de uma categoria' },
             ].map((p) => (
-              <div key={p.key} className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-medium">{p.title}</div>
-                  <div className="text-xs text-muted-foreground">{p.desc}</div>
+              <div key={p.key} className="rounded-lg border border-border bg-background p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-medium">{p.title}</div>
+                    <div className="text-xs text-muted-foreground">{p.desc}</div>
+                  </div>
+                  <Switch checked={prefs[p.key]} onCheckedChange={(v) => setPref(p.key, v)} />
                 </div>
-                <Switch checked={prefs[p.key]} onCheckedChange={(v) => setPref(p.key, v)} />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  O envio de e-mails não está disponível na API atual. Assim que o endpoint for
+                  publicado, adicionamos esta opção.
+                </p>
+                <Button variant="outline" size="sm" className="mt-3" disabled>
+                  Em breve
+                </Button>
               </div>
             ))}
           </div>
