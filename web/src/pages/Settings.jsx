@@ -161,7 +161,7 @@ export default function Settings() {
                     <div className="text-sm font-medium">{p.title}</div>
                     <div className="text-xs text-muted-foreground">{p.desc}</div>
                   </div>
-                  <Switch checked={prefs[p.key]} onCheckedChange={(v) => setPref(p.key, v)} />
+                  <Switch checked={prefs[p.key]} onCheckedChange={(v) => setPref(p.key, v)} disabled />
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
                   O envio de e-mails não está disponível na API atual. Assim que o endpoint for
