@@ -1,8 +1,13 @@
 import axios from 'axios'
 
-export const API_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? '' : 'https://api.ledger.matheuslab.xyz')
+// Por omissao usamos caminhos relativos: o Vercel faz o rewrite de /auth,
+// /category, /transactions e /report para a API (ver vercel.json). Assim o
+// browser ve tudo como um unico site (ledger.matheuslab.xyz), os cookies sao
+// first-party e SameSite=lax continua a funcionar — sem depender de
+// SameSite=None, que os browsers estao a bloquear.
+// VITE_API_URL so deve ser definido para apontar diretamente a API (debug),
+// caso em que o cross-site volta a ser um problema.
+export const API_URL = import.meta.env.VITE_API_URL || ''
 
 const CSRF_COOKIE = 'csrf_token'
 
