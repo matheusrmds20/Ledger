@@ -65,7 +65,7 @@ O toggle troca a classe `.dark` no `<html>`:
 - Telas e CRUDs implementados e validados (via build + testes Playwright com mocks).
 - **Limitações do backend** (não há endpoint na API atual): troca de senha e
   atualização de perfil ficam como placeholder/"em breve"; "excluir conta" usa
-  `/auth/delete_user` com o id decodificado do JWT.
+  `DELETE /auth/me` (a conta vem da sessão).
 - **CORS (dev):** um proxy do Vite (`vite.config.js`) encaminha `/auth`, `/category`,
   `/transactions` e `/report` ao backend — assim o desenvolvimento local funciona **sem**
   depender de redeploy do CORS. Em produção, defina `VITE_API_URL` (ex.: a URL hospedada)

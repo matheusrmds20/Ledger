@@ -4,7 +4,7 @@
 
 Aplicação **full-stack de finanças pessoais** (**Ledger**). O backend é uma **API RESTful** em **FastAPI** + **SQLAlchemy** com autenticação **JWT**; o frontend é um **SPA em React + Vite + Tailwind CSS v4** com design system *Papel / Noir*.
 
-O frontend React fica em `web/` (stack atual). Existe também um frontend antigo em HTML/CSS/JS estático dentro de `frontend/`, que foi substituído pelo novo SPA em React.
+O frontend fica em `web/` (SPA em React).
 
 ---
 
@@ -30,7 +30,6 @@ FinanceApp
 │       ├── context/        # ThemeContext (Papel/Noir), AuthContext
 │       ├── lib/            # api.js (axios), schemas.js (zod), utils.js
 │       └── pages/          # Auth, Dashboard, Transactions, Categories, Settings
-├── frontend/               # (legado) frontend estático HTML/CSS/JS
 ├── Dockerfile              # build da API
 ├── docker-compose.yml      # banco PostgreSQL isolado
 └── requirements.txt
@@ -114,7 +113,6 @@ token **nunca** passa pelo JavaScript (imune a roubo via XSS).
 | | GET | `/auth/me` | Usuário da sessão |
 | | GET | `/auth/csrf` | Renova o cookie CSRF |
 | | DELETE | `/auth/me` | Excluir a **própria** conta |
-| | DELETE | `/auth/delete_user` | *Deprecated* (legado `frontend/`; só a própria conta) |
 | **category** | POST | `/category/create` | Criar categoria |
 | | GET | `/category/list` | Listar categorias do usuário |
 | | PATCH | `/category/update/{id}` | Atualizar categoria |

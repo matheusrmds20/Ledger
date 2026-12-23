@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -115,17 +115,3 @@ def delete_me(
     return response
 
 
-@router_user.delete("/delete_user", deprecated=True)
-def delete_user_URL(
-    user_id: int,
-    service: UserService = Depends(),
-    user: UserDB = Depends(get_current_user),
-):
-    """Compatibilidade com o frontend legado (`frontend/`).
-
-    So permite excluir a propria conta: qualquer outro user_id e negado.
-    Remover quando `frontend/` for descontinuado — usar DELETE /auth/me.
-    """
-    if user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Nao autorizado")
-    return service._delete(user.id)
